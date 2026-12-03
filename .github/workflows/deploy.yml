@@ -1,0 +1,110 @@
+name: Деплой PartyLab
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      publish_only:
+        description: Только проверить и опубликовать образ
+        type: boolean
+        default: false
+      configure_https:
+        description: Установить сайт nginx и настроить HTTPS на aledev
+        type: boolean
+        default: false
+
+concurrency:
+  group: partylab-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Проверка и публикация образа
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      target: ${{ steps.target.outputs.target }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Выбрать площадку
+        id: target
+        env:
+          TARGET: ${{ vars.DEPLOY_TARGET || 'coolify' }}
+        run: |
+          case "$TARGET" in
+            coolify|aledev) echo "target=$TARGET" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::DEPLOY_TARGET должен быть coolify или aledev"; exit 1 ;;
+          esac
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Проверить приложение и игровой вечер
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -r requirements-test.txt
+          npm --prefix frontend ci
+          npm --prefix frontend run build
+          .venv/bin/python -m unittest discover -s tests -q
+          npm --prefix tests/browser ci
+          CHROME_PATH="$(command -v google-chrome)" npm --prefix tests/browser test
+      - name: Собрать и запустить контейнер
+        env:
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          image="ghcr.io/aleksioprime/partylab:$IMAGE_TAG"
+          docker compose -f infra/coolify/docker-compose.prod.yaml config -q
+          docker compose -f infra/aledev/compose.yaml config -q
+          docker build --tag "$image" .
+          docker compose -f infra/aledev/compose.yaml up -d --wait --wait-timeout 90
+          curl -fsS http://127.0.0.1:8317/healthz | jq -e '.status == "ok"'
+          curl -fsS http://127.0.0.1:8317/join | grep -q '<div id="app">'
+          docker compose -f infra/aledev/compose.yaml down
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Опубликовать проверенный образ
+        run: docker push "ghcr.io/aleksioprime/partylab:$GITHUB_SHA"
+
+  coolify:
+    name: Развернуть в Coolify
+    needs: build
+    if: needs.build.outputs.target == 'coolify' && !inputs.publish_only
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Обновить IMAGE_TAG и дождаться выкатки
+        env:
+          COOLIFY_API: ${{ secrets.COOLIFY_API }}
+          COOLIFY_APP: ${{ secrets.COOLIFY_APP }}
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+        run: bash infra/coolify/deploy.sh
+
+  aledev:
+    name: Развернуть на aledev
+    needs: build
+    if: needs.build.outputs.target == 'aledev' && !inputs.publish_only
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Обновить контейнер по SSH
+        env:
+          SERVER_HOST: ${{ secrets.PARTYLAB_SERVER_HOST }}
+          SERVER_USER: ${{ secrets.PARTYLAB_SERVER_USER }}
+          SSH_PORT: ${{ secrets.PARTYLAB_SSH_PORT }}
+          SSH_KEY: ${{ secrets.PARTYLAB_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.PARTYLAB_SSH_KNOWN_HOSTS }}
+          CONFIGURE_HTTPS: ${{ inputs.configure_https }}
+        run: bash infra/aledev/deploy.sh

@@ -1,0 +1,16 @@
+name: partylab
+services:
+  web:
+    image: ghcr.io/aleksioprime/partylab:${IMAGE_TAG:?Set IMAGE_TAG to the Git commit SHA}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8317:8317"
+    environment:
+      PARTYLAB_PUBLIC_URL: https://partylab.aledev.ru
+    volumes:
+      - data:/var/lib/partylab
+    stop_grace_period: 30s
+
+volumes:
+  data:
+    name: partylab_data
