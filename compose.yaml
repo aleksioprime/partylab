@@ -1,0 +1,17 @@
+name: partylab-local
+
+services:
+  web:
+    build: .
+    image: partylab:local
+    restart: unless-stopped
+    ports:
+      - "8317:8317"
+    environment:
+      PARTYLAB_PUBLIC_URL: ${PARTYLAB_PUBLIC_URL:-}
+    volumes:
+      - data:/var/lib/partylab
+    stop_grace_period: 30s
+
+volumes:
+  data:

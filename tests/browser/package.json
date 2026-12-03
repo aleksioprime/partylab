@@ -1,0 +1,12 @@
+{
+  "name": "partylab-evening-check",
+  "private": true,
+  "scripts": {
+    "test": "node evening.cjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.64.1",
+    "jsqr": "1.4.0",
+    "pngjs": "7.0.0"
+  }
+}

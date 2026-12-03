@@ -1,0 +1,118 @@
+.game-board {
+  width: 100%;
+  border-spacing: 0.3rem;
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+}
+.game-board th {
+  text-align: start;
+  line-height: 1.24;
+  overflow-wrap: anywhere;
+}
+.game-board th[scope="row"] {
+  width: 28%;
+  padding-inline-end: 0.5rem;
+}
+.game-board td {
+  padding: 0;
+}
+.board-cell {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 3.25rem;
+  padding: 0.3rem;
+  border: 1px solid #68506e;
+  border-radius: 0.48rem;
+  background: #44304e;
+  color: #fff4dd;
+  font-weight: 680;
+  font-size: clamp(1rem, 2vw, 1.55rem);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+button.board-cell:enabled:hover {
+  border-color: var(--green);
+  background: #674872;
+}
+.board-cell:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.board-cell.used,
+.board-cell[data-used="true"] {
+  color: var(--dim);
+  background: #ede7ed;
+  border-color: var(--line);
+  text-decoration: line-through;
+}
+.buzz-button {
+  width: min(100%, 30rem);
+  min-height: clamp(4.5rem, 15vh, 8rem);
+  color: #281c24;
+  background: var(--acid);
+  border-color: var(--green);
+  border-radius: 0.85rem;
+  font-size: clamp(1.5rem, 4vw, 2.4rem);
+  line-height: 1.15;
+}
+.buzz-button:enabled:hover {
+  background: #ffb078;
+  color: #281c24;
+}
+.buzz-button:disabled {
+  color: var(--dim);
+  background: #e9e3eb;
+  border-color: var(--line);
+  opacity: 1;
+}
+.phase-note {
+  padding: 0.65rem 0.85rem;
+  border-inline-start: 0.2rem solid var(--green);
+  background: #eee7f2;
+  color: #50375f;
+  overflow-wrap: anywhere;
+}
+.pot-total {
+  font-size: clamp(1.65rem, 4vw, 3rem);
+  letter-spacing: -0.035em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.hand-stacks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.55rem;
+  list-style: none;
+  padding: 0;
+}
+.hand-stacks > * {
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  background: var(--paper);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.board .game-board th {
+  font-size: clamp(1rem, 2vw, 2rem);
+}
+.board .board-cell {
+  min-height: clamp(3rem, 7vh, 5rem);
+  font-size: clamp(1.15rem, 2.8vw, 2.75rem);
+}
+@media (max-width: 35rem) {
+  .game-board {
+    border-spacing: 0.15rem;
+  }
+  .game-board th {
+    font-size: 0.9rem;
+  }
+  .game-board th[scope="row"] {
+    width: 25%;
+  }
+  .board-cell {
+    padding-inline: 0.1rem;
+  }
+}

@@ -1,0 +1,10 @@
+.venv/
+data/
+__pycache__/
+frontend/node_modules/
+frontend/dist/
+.DS_Store
+
+tests/browser/node_modules/
+backups/
+/.env
