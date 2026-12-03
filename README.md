@@ -4,7 +4,7 @@
 
 ## Развёртывание
 
-В GitHub Actions подготовлен выпуск PartyLab на `partylab.aledev.ru`. По умолчанию выбран Coolify. Для перехода на aledev предусмотрены деплой по SSH через Docker Compose, конфигурация nginx и перенос базы вместе с вложениями. [Настройка площадок и порядок переноса](infra/DEPLOY.md)
+Выпуск PartyLab на `partylab.aledev.ru` запускается вручную через GitHub Actions. По умолчанию выбран Coolify. Для перехода на aledev предусмотрены деплой по SSH через Docker Compose, конфигурация nginx и перенос базы вместе с вложениями. [Настройка площадок и порядок переноса](infra/DEPLOY.md)
 
 ## Запуск
 

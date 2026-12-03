@@ -1,7 +1,5 @@
 name: Деплой PartyLab
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       publish_only:
